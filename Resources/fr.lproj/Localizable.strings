@@ -11,6 +11,8 @@
 "display" = "Éteindre l’écran";
 "mac" = "Veille du Mac";
 "blockers" = "Apps empêchant la veille";
+"holdDisplay" = "Écran allumé";
+"holdFailed" = "Impossible de garder l’écran allumé. Réessayez.";
 "displayNow" = "Éteindre l’écran";
 "displayHelp" = "Éteindre l’écran maintenant sans modifier les délais";
 "apply" = "Appliquer";
@@ -32,7 +34,7 @@
 "waiting" = "En attente d’autorisation…";
 "readFailed" = "Impossible de lire les réglages d’alimentation.";
 "invalid" = "Saisissez un nombre entier de 1 à 1440.";
-"sleepsFirst" = "La mise en veille du Mac éteint aussi l’écran.";
+"displayLimit" = "La mise en veille du Mac limite le délai d’extinction de l’écran à %@.";
 "changed" = "Les réglages ont changé. Sélectionnez à nouveau les délais.";
 "cancelled" = "Autorisation annulée. Réglages inchangés.";
 "failed" = "Échec de l’application des réglages. Vérifiez l’autorisation administrateur.";

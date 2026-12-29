@@ -25,6 +25,7 @@ func runTests(_ delegate: AppDelegate) async {
             precondition(summary.contains("17") && summary.contains("2") && !summary.contains("%"))
         }
         precondition(localized.format(.grouped,"42").contains("42"))
+        precondition(localized.format(.displayLimit,localized.time(17)).contains("17"))
         precondition(localized.format(.heldBy,"powerd").contains("powerd"))
     }
     print("Verified all localizations and time formats")
@@ -68,12 +69,15 @@ func runTests(_ delegate: AppDelegate) async {
     precondition(Times("sleep 15") == nil)
     precondition(baseline.arguments(to:.init(display:5,mac:0)) == ["-c", "displaysleep", "5"])
     precondition(baseline.arguments(to:.init(display:15,mac:35)) == ["-c", "sleep", "35"])
-    precondition(baseline.arguments(to:.init(display:0,mac:90)) == ["-c", "displaysleep", "0", "sleep", "90"])
+    precondition(baseline.arguments(to:.init(display:10,mac:90)) == ["-c", "displaysleep", "10", "sleep", "90"])
+    precondition(baseline.arguments(to:.init(display:0,mac:90)) == nil)
     precondition(baseline.arguments(to:baseline.times) == nil)
-    precondition(baseline.arguments(to:.init(display:1441,mac:90)) == nil)
+    precondition(baseline.arguments(to:.init(display:1441,mac:0)) == nil)
     precondition(Source("Now drawing from 'Battery Power'") == .battery)
     precondition(Source("Now drawing from 'UPS Power'") == .ups)
     precondition(Profile(source:.battery,times:baseline.times).arguments(to:.init(display:0,mac:0)) == ["-b", "displaysleep", "0"])
+    await checkDisplayLimit()
+    await checkDisplayHold()
     await checkAccess(baseline)
     var simulated = baseline
     model.reader = {simulated}
@@ -182,7 +186,7 @@ func runTests(_ delegate: AppDelegate) async {
             NSGraphicsContext.saveGraphicsState()
             NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep:pixels)!
             let rect = NSRect(x:0,y:0,width:rep.pixelsWide,height:rep.pixelsHigh)
-            NSColor(white:name == "custom" ? 0.17 : 0.95,alpha:1).setFill()
+            NSColor(white:name.hasPrefix("custom") ? 0.17 : 0.95,alpha:1).setFill()
             NSBezierPath(roundedRect:rect,xRadius:46,yRadius:46).fill()
             let foreground = NSImage(size:rep.size)
             foreground.addRepresentation(rep)
@@ -193,6 +197,13 @@ func runTests(_ delegate: AppDelegate) async {
         view.window?.appearance = NSAppearance(named:.aqua)
         try? await Task.sleep(nanoseconds:150_000_000)
         capture("normal")
+        let originalFrame = delegate.surface.frame
+        model.setHolding(true)
+        try? await Task.sleep(for:.milliseconds(200))
+        precondition(model.isHolding && delegate.surface.frame == originalFrame)
+        precondition(delegate.status.button?.toolTip?.contains(model.strings[.holdDisplay]) == true)
+        capture("holding")
+        model.setHolding(false)
         let originalLanguage = model.language
         let originalShowTimes = model.showTimes
         model.showTimes = true
@@ -204,10 +215,21 @@ func runTests(_ delegate: AppDelegate) async {
             model.language = language
             precondition(Model().language == language)
             precondition(model.inputs[.display] == "1439" && model.draft.mac == 0 && model.notice == .cancelled)
-            precondition(delegate.status.button?.title == " " + Strings(language).summary(live.times,short:true))
-            try? await Task.sleep(nanoseconds:100_000_000)
+            precondition(delegate.status.button?.title == " " + Strings(language).summary(live.times.limitingDisplay,short:true))
+            // Wait for AppKit to finish resizing after a language change.
+            for _ in 0..<50 {
+                try? await Task.sleep(for:.milliseconds(20))
+                if view.bounds.width == Panel.width(language) && view.fittingSize == view.bounds.size { break }
+            }
             precondition(view.bounds.width == Panel.width(language))
             capture("panel-" + language.rawValue)
+            let frame = delegate.surface.frame
+            for notice: StringKey? in [.unavailable, .holdFailed, nil, .cancelled] {
+                model.notice = notice
+                try? await Task.sleep(nanoseconds:60_000_000)
+                precondition(delegate.surface.frame == frame && view.fittingSize == frame.size,
+                             "Message resized the panel for \(language): \(frame) -> \(delegate.surface.frame)")
+            }
         }
         model.language = nil
         precondition(Model().language == nil && model.strings.language == .preferred())
@@ -252,10 +274,21 @@ func runTests(_ delegate: AppDelegate) async {
         view.window?.appearance = NSAppearance(named:.darkAqua)
         try? await Task.sleep(nanoseconds:250_000_000)
         capture("custom")
+        let editingFrame = delegate.surface.frame
+        model.setHolding(true)
+        model.inputs[.display] = "125"
+        try? await Task.sleep(nanoseconds:220_000_000)
+        precondition(delegate.surface.frame == editingFrame)
+        capture("custom-limit")
         model.inputs[.display] = "1441"
         try? await Task.sleep(nanoseconds:220_000_000)
-        print("warning height", view.bounds.height,view.fittingSize.height, delegate.surface.frame)
+        precondition(delegate.surface.frame == editingFrame)
+        model.inputs[.display] = "7"
+        try? await Task.sleep(nanoseconds:100_000_000)
+        precondition(delegate.surface.frame == editingFrame)
+        print("Stable panel verified with localized notices, display limit, invalid and valid input", editingFrame)
         model.sleepNow()
+        precondition(!model.isHolding)
         try? await Task.sleep(nanoseconds:300_000_000)
         print("failed action", delegate.surface.isVisible,model.notice?.rawValue ?? "-", delegate.surface.isKeyWindow)
         precondition(delegate.surface.isVisible && model.notice != nil)
@@ -267,6 +300,84 @@ func runTests(_ delegate: AppDelegate) async {
         print("Display sleep action verified with stub, timer values unchanged.")
         NSApp.terminate(nil)
     }
+}
+
+@MainActor private func checkDisplayHold() async {
+    let model = Model()
+    let live = Profile.read()
+    model.load(live)
+    model.manageAccess = { _,_ in fatalError("Temporary hold requested authorization") }
+    model.writer = { _,_ in fatalError("Temporary hold attempted to write timers") }
+    func activeCount() -> Int {
+        SleepRequest.read()!.filter {
+            $0.pid == getpid() && $0.scope == .screen && $0.name == DisplayHold.name
+        }.count
+    }
+    precondition(!model.isHolding && activeCount() == 0)
+    model.setHolding(true)
+    precondition(model.isHolding && activeCount() == 1)
+    model.setHolding(true)
+    model.load(live)
+    try? await Task.sleep(for:.milliseconds(1100))
+    precondition(model.isHolding && activeCount() == 1)
+    model.setHolding(false)
+    precondition(!model.isHolding && activeCount() == 0)
+    model.setHolding(true)
+    model.onDisplaySleep = { precondition(activeCount() == 0) }
+    model.sleepNow()
+    precondition(!model.isHolding && activeCount() == 0 && Profile.read() == live)
+    print("Live display hold, reload, manual release and display-off cleanup verified")
+}
+
+@MainActor private func checkDisplayLimit() async {
+    let model = Model()
+    var profile = Profile(source:.battery,times:Times(display:15,mac:30))
+    var commands = [[String]]()
+    model.reader = { profile }
+    model.isApproved = { true }
+    model.writer = { baseline, times in
+        precondition(baseline == profile && !times.sleepsFirst)
+        commands.append(baseline.arguments(to:times)!)
+        profile = Profile(source:baseline.source,times:times)
+        return .applied
+    }
+    model.load(profile)
+    model.choose(.mac,nil)
+    model.inputs[.mac] = "3"
+    precondition(model.desired == Times(display:3,mac:3))
+    model.inputs[.mac] = "30"
+    precondition(model.finishEditing(.mac) && !model.canSave && model.draft.display == 15)
+    model.choose(.mac,10)
+    precondition(model.draft == Times(display:10,mac:10))
+    precondition(model.canChoose(.display,10) && !model.canChoose(.display,15))
+    precondition(!model.canChoose(.display,0) && model.canChoose(.mac,0))
+    model.choose(.display,nil)
+    model.inputs[.display] = "20"
+    precondition(model.finishEditing(.display) && model.draft == Times(display:10,mac:10))
+    model.choose(.mac,0)
+    precondition(model.canChoose(.display,0) && model.draft.display == 10)
+    model.choose(.display,0)
+    precondition(model.desired == Times(display:0,mac:0))
+    model.choose(.mac,5)
+    precondition(model.draft == Times(display:5,mac:5))
+    model.inputs[.display] = "14"
+    model.choose(.mac,7)
+    precondition(model.inputs[.display] == "7" && commands.isEmpty)
+    model.inputs[.display] = "1440"
+    model.inputs[.mac] = "12"
+    await model.apply()
+    precondition(model.success && commands == [["-b","displaysleep","12","sleep","12"]])
+    model.inputs[.display] = "13"
+    precondition(!model.canSave)
+
+    // Old settings from outside the app remain untouched until Apply.
+    profile = Profile(source:.ac,times:Times(display:0,mac:8))
+    model.load(profile)
+    precondition(model.current == profile && model.draft == Times(display:8,mac:8))
+    precondition(model.canSave && commands.count == 1)
+    await model.apply()
+    precondition(model.success && commands.last == ["-c","displaysleep","8"])
+    print("Display limit verified for presets, typing, Never, direct Apply and existing settings")
 }
 
 private final class MockTimer: NSObject, TimerProtocol {
@@ -294,6 +405,7 @@ private final class MockTimer: NSObject, TimerProtocol {
         precondition(result == (uid == getuid() && token == hash ? .applied : .unavailable))
     }
     for (source, times) in [("-a",desired),("-b;echo",desired),("-c",Times(display:-1,mac:5)),
+                           ("-c",Times(display:6,mac:5)),("-c",Times(display:0,mac:5)),
                            ("-c",Times(display:1,mac:1441)),("-c",baseline.times)] {
         let result = TimerService.apply(source:source,previous:baseline.times,desired:times,
                                         read:{ baseline },write:{ _ in fatalError() })

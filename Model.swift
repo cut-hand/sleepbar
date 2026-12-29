@@ -66,8 +66,28 @@ final class Model: ObservableObject {
     var onUpdate: (() -> Void)?
     var onBusy: ((Bool) -> Void)?
     var onDisplaySleep: (() -> Void)?
+    @Published private var hold: DisplayHold?
+    var isHolding: Bool { hold != nil }
+
+    func setHolding(_ enabled: Bool) {
+        guard enabled != isHolding else { return }
+        if enabled {
+            guard !busy else { return }
+            guard let assertion = DisplayHold() else {
+                notice = .holdFailed
+                return
+            }
+            hold = assertion
+        } else {
+            hold = nil
+        }
+        if notice == .holdFailed { notice = nil }
+        onUpdate?()
+    }
+
     func sleepNow() {
         guard !busy else { return }
+        setHolding(false)
         onDisplaySleep?()
     }
 
@@ -111,9 +131,15 @@ final class Model: ObservableObject {
         return true
     }
 
-    var desired: Times? {
+    // Preview the limit while typing, without committing the first digit of a longer time.
+    var entered: Times? {
         guard let display = minutes(.display), let mac = minutes(.mac) else { return nil }
         return Times(display:display,mac:mac)
+    }
+    var desired: Times? { entered?.limitingDisplay }
+    func canChoose(_ key: Setting, _ value: Int) -> Bool {
+        guard key == .display, let mac = minutes(.mac) else { return true }
+        return !Times(display:value,mac:mac).sleepsFirst
     }
     var canSave: Bool {
         guard let current, let desired else { return false }
@@ -121,9 +147,11 @@ final class Model: ObservableObject {
     }
     func load(_ profile: Profile?) {
         current = profile
-        if let profile { draft = profile.times }
+        // Keep the actual system values in current for change detection and pmset.
+        if let profile { draft = profile.times.limitingDisplay }
         inputs.removeAll()
         clearNotice()
+        if profile?.times.sleepsFirst == true { notice = .displayLimit }
         onUpdate?()
     }
     func clearNotice() {
@@ -135,8 +163,14 @@ final class Model: ObservableObject {
         if let value {
             inputs[key] = nil
             draft[key] = value
+            if let times = entered, times.sleepsFirst {
+                draft.display = times.mac
+                if inputs[.display] != nil { inputs[.display] = String(times.mac) }
+                notice = .displayLimit
+            }
         } else {
-            inputs[key] = draft[key] > 0 ? String(draft[key]) : ""
+            let minutes = (desired ?? draft)[key]
+            inputs[key] = minutes > 0 ? String(minutes) : ""
         }
     }
     func apply() async {

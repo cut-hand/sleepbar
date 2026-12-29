@@ -11,6 +11,8 @@
 "display" = "Apagar pantalla";
 "mac" = "Reposo del Mac";
 "blockers" = "Apps que impiden el reposo";
+"holdDisplay" = "Pantalla activa";
+"holdFailed" = "No se pudo mantener la pantalla encendida. Inténtalo de nuevo.";
 "displayNow" = "Apagar pantalla";
 "displayHelp" = "Apagar la pantalla ahora sin cambiar los tiempos";
 "apply" = "Aplicar";
@@ -32,7 +34,7 @@
 "waiting" = "Esperando autorización…";
 "readFailed" = "No se pueden leer los ajustes de energía.";
 "invalid" = "Introduce un número entero del 1 al 1440.";
-"sleepsFirst" = "La pantalla también se apaga cuando el Mac entra en reposo.";
+"displayLimit" = "El reposo del Mac limita el tiempo de pantalla encendida a %@.";
 "changed" = "Los ajustes han cambiado. Vuelve a elegir los tiempos.";
 "cancelled" = "Autorización cancelada. No se han cambiado los ajustes.";
 "failed" = "No se han podido aplicar los ajustes. Comprueba la autorización del administrador.";

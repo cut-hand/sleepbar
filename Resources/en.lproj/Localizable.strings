@@ -11,6 +11,8 @@
 "display" = "Display off";
 "mac" = "Mac sleep";
 "blockers" = "Apps Preventing Sleep";
+"holdDisplay" = "Keep Screen On";
+"holdFailed" = "Couldn’t keep the display on. Try again.";
 "displayNow" = "Turn Display Off";
 "displayHelp" = "Turn off the display now without changing timers";
 "apply" = "Apply";
@@ -32,7 +34,7 @@
 "waiting" = "Waiting for authorization…";
 "readFailed" = "Can’t read power settings.";
 "invalid" = "Enter a whole number from 1 to 1440.";
-"sleepsFirst" = "The display also turns off when your Mac sleeps.";
+"displayLimit" = "Mac sleep limits the display timer to %@.";
 "changed" = "Settings changed. Select the times again.";
 "cancelled" = "Authorization cancelled. Settings are unchanged.";
 "failed" = "Couldn’t apply settings. Check administrator approval.";

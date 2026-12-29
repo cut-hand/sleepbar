@@ -61,6 +61,7 @@ struct Times: Equatable {
         self.init(display:d, mac:s)
     }
     var sleepsFirst: Bool { mac > 0 && (display == 0 || mac < display) }
+    var limitingDisplay: Times { sleepsFirst ? Times(display:mac,mac:mac) : self }
 }
 
 struct Profile: Equatable {
@@ -85,6 +86,7 @@ struct Profile: Equatable {
     }
     // Only enumerated pmset options and validated integers reach the privileged command.
     func arguments(to desired: Times) -> [String]? {
+        guard !desired.sleepsFirst else { return nil }
         var args = [source.rawValue]
         for key in Setting.allCases where times[key] != desired[key] {
             guard (0...1440).contains(desired[key]) else { return nil }
@@ -95,7 +97,25 @@ struct Profile: Equatable {
 }
 
 #if !POWER_HELPER
+import IOKit.pwr_mgt
+
 enum Outcome { case applied, cancelled, failed, unavailable, stale }
+
+// No timeout. The display stays awake for the lifetime of this assertion.
+final class DisplayHold {
+    static let name = "SleepBar Temporary Display Hold"
+    private let id: IOPMAssertionID
+
+    init?() {
+        var token: IOPMAssertionID = 0
+        guard IOPMAssertionCreateWithName(kIOPMAssertPreventUserIdleDisplaySleep as CFString,
+            IOPMAssertionLevel(kIOPMAssertionLevelOn), Self.name as CFString, &token) == kIOReturnSuccess
+            else { return nil }
+        id = token
+    }
+
+    deinit { IOPMAssertionRelease(id) }
+}
 
 // One-shot display sleep, separate from the privileged settings writer.
 enum DisplaySleep {

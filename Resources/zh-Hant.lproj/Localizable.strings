@@ -11,6 +11,8 @@
 "display" = "關閉顯示器";
 "mac" = "Mac 睡眠";
 "blockers" = "阻止睡眠的 App";
+"holdDisplay" = "保持亮屏";
+"holdFailed" = "無法保持亮屏，請再試一次。";
 "displayNow" = "立即關閉螢幕";
 "displayHelp" = "立即關閉顯示器，不變更時間設定";
 "apply" = "套用";
@@ -32,7 +34,7 @@
 "waiting" = "正在等候系統授權…";
 "readFailed" = "無法讀取目前的電源設定。";
 "invalid" = "請輸入 1 到 1440 之間的整數分鐘。";
-"sleepsFirst" = "Mac 進入睡眠時也會關閉螢幕。";
+"displayLimit" = "螢幕關閉不能晚於睡眠（%@）。";
 "changed" = "系統設定已變更，請重新選擇。";
 "cancelled" = "已取消授權，設定未變更。";
 "failed" = "無法套用，請確認管理者授權。";
@@ -81,7 +83,7 @@
 "removeAccess" = "移除計時助手…";
 "installPrompt" = "安裝 SleepBar 計時助手，讓此帳號日後變更螢幕關閉和睡眠時間時無須重複授權。";
 "removePrompt" = "移除 SleepBar 計時助手並撤銷授權。";
-"unavailable" = "計時助手無法使用。請檢查背景項目，或在「…」中修復計時助手。";
+"unavailable" = "計時助手無法使用，請在「…」中修復。";
 "authorized" = "已授權，變更時間時無須重複輸入密碼。";
 "removed" = "已移除計時助手並撤銷授權。";
 "setupFailed" = "無法設定計時助手，請確認管理者權限。";

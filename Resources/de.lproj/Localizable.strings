@@ -11,6 +11,8 @@
 "display" = "Display aus";
 "mac" = "Ruhezustand";
 "blockers" = "Apps, die den Ruhezustand verhindern";
+"holdDisplay" = "Display anlassen";
+"holdFailed" = "Display kann nicht eingeschaltet bleiben. Versuche es erneut.";
 "displayNow" = "Display ausschalten";
 "displayHelp" = "Display jetzt ausschalten, ohne die Zeiten zu ändern";
 "apply" = "Anwenden";
@@ -32,7 +34,7 @@
 "waiting" = "Warte auf Freigabe…";
 "readFailed" = "Energieeinstellungen nicht lesbar.";
 "invalid" = "Gib eine ganze Zahl von 1 bis 1440 ein.";
-"sleepsFirst" = "Im Ruhezustand schaltet sich auch das Display aus.";
+"displayLimit" = "Der Mac-Ruhezustand begrenzt den Display-Timer auf %@.";
 "changed" = "Einstellungen geändert. Bitte erneut auswählen.";
 "cancelled" = "Freigabe abgebrochen. Einstellungen unverändert.";
 "failed" = "Anwenden fehlgeschlagen. Prüfe die Administratorfreigabe.";
@@ -81,7 +83,7 @@
 "removeAccess" = "Timer-Hilfsprogramm entfernen…";
 "installPrompt" = "SleepBar-Hilfsprogramm installieren, um Display- und Ruhezeiten ohne erneute Freigabe zu ändern.";
 "removePrompt" = "SleepBar-Hilfsprogramm entfernen und Freigabe widerrufen.";
-"unavailable" = "Hilfsprogramm nicht verfügbar. Prüfe Hintergrundobjekte oder wähle „Reparieren“ unter „…“.";
+"unavailable" = "Hilfsprogramm nicht verfügbar. Wähle „…“ → „Timer-Hilfsprogramm reparieren“.";
 "authorized" = "Freigegeben. Für Zeitänderungen ist kein Passwort mehr nötig.";
 "removed" = "Hilfsprogramm entfernt.";
 "setupFailed" = "Einrichtung fehlgeschlagen. Prüfe die Administratorrechte.";

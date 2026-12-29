@@ -31,9 +31,10 @@ enum StringKey: String, CaseIterable, Sendable {
     case installAccess, repairAccess, removeAccess, installPrompt, removePrompt, unavailable, authorized, removed, setupFailed
     case language, automatic, showTimes, reload, quit, more, retry, ac, battery, ups
     case display, mac, blockers, displayNow, displayHelp, apply, applied
+    case holdDisplay, holdFailed
     case never, minutes, minuteTime, hourTime, shortMinute, shortHour, summary
     case customHelp, customHint, presets, displayInput, macInput, displayPresets, macPresets
-    case waiting, readFailed, invalid, sleepsFirst, changed, cancelled, failed, mismatch, displayFailed
+    case waiting, readFailed, invalid, displayLimit, changed, cancelled, failed, mismatch, displayFailed
     case back, listTitle, refresh, listFailed, empty, sleep, screen, elapsed, system, reading
     case preventsSleep, preventsScreen, heldBy, grouped
     case audioBoth, audioIn, audioOut, interaction, media, displayOn, handoff, contacts, audio

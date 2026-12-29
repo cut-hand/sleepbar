@@ -11,6 +11,8 @@
 "display" = "关闭显示器";
 "mac" = "Mac 睡眠";
 "blockers" = "阻止休眠的应用";
+"holdDisplay" = "保持亮屏";
+"holdFailed" = "无法保持亮屏，请重试。";
 "displayNow" = "立即熄屏";
 "displayHelp" = "立即关闭显示器，不更改定时设置";
 "apply" = "应用";
@@ -32,7 +34,7 @@
 "waiting" = "等待系统授权…";
 "readFailed" = "无法读取当前电源设置。";
 "invalid" = "请输入 1–1440 的整数分钟数。";
-"sleepsFirst" = "Mac 睡眠时屏幕也会关闭。";
+"displayLimit" = "熄屏不能晚于睡眠（%@）。";
 "changed" = "系统设置已变化，请重新选择。";
 "cancelled" = "已取消授权，设置未更改。";
 "failed" = "未能应用，请检查管理员授权。";
@@ -81,7 +83,7 @@
 "removeAccess" = "移除定时助手…";
 "installPrompt" = "安装 SleepBar 定时助手，允许此账户今后修改熄屏和睡眠时间，无需重复授权。";
 "removePrompt" = "移除 SleepBar 定时助手并撤销授权。";
-"unavailable" = "定时助手不可用。请检查系统后台项目，或在「…」中修复定时助手。";
+"unavailable" = "定时助手不可用，请在「…」中修复。";
 "authorized" = "已授权，以后修改时间无需重复输入密码。";
 "removed" = "已移除定时助手并撤销授权。";
 "setupFailed" = "定时助手设置失败，请检查管理员权限。";

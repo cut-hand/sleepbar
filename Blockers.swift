@@ -40,6 +40,7 @@ struct SleepRequest: Sendable {
     }
 
     func reason(_ strings: Strings) -> String {
+        if name == DisplayHold.name { return strings[.holdDisplay] }
         let text = name.lowercased()
         let recording = resources.contains("audio-in")
         let playing = resources.contains("audio-out")

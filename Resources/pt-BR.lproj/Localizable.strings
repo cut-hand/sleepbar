@@ -11,6 +11,8 @@
 "display" = "Desligar a tela";
 "mac" = "Repouso do Mac";
 "blockers" = "Apps que impedem o repouso";
+"holdDisplay" = "Manter tela ligada";
+"holdFailed" = "Não foi possível manter a tela ligada. Tente novamente.";
 "displayNow" = "Desligar tela agora";
 "displayHelp" = "Desligar a tela agora sem alterar os tempos";
 "apply" = "Aplicar";
@@ -32,7 +34,7 @@
 "waiting" = "Aguardando autorização…";
 "readFailed" = "Não foi possível ler os ajustes de energia.";
 "invalid" = "Digite um número inteiro de 1 a 1440.";
-"sleepsFirst" = "A tela também desliga quando o Mac entra em repouso.";
+"displayLimit" = "O repouso do Mac limita o tempo de tela ligada a %@.";
 "changed" = "Os ajustes mudaram. Selecione os tempos novamente.";
 "cancelled" = "Autorização cancelada. Os ajustes não foram alterados.";
 "failed" = "Não foi possível aplicar os ajustes. Verifique a autorização do administrador.";

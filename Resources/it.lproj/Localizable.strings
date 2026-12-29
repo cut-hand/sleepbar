@@ -11,6 +11,8 @@
 "display" = "Spegni schermo";
 "mac" = "Stop del Mac";
 "blockers" = "App che impediscono lo stop";
+"holdDisplay" = "Schermo acceso";
+"holdFailed" = "Impossibile mantenere acceso lo schermo. Riprova.";
 "displayNow" = "Spegni ora lo schermo";
 "displayHelp" = "Spegni subito lo schermo senza modificare i tempi";
 "apply" = "Applica";
@@ -32,7 +34,7 @@
 "waiting" = "In attesa di autorizzazione…";
 "readFailed" = "Impossibile leggere le impostazioni energetiche.";
 "invalid" = "Inserisci un numero intero da 1 a 1440.";
-"sleepsFirst" = "Quando il Mac va in stop, anche lo schermo si spegne.";
+"displayLimit" = "Lo stop del Mac limita il tempo di accensione dello schermo a %@.";
 "changed" = "Le impostazioni sono cambiate. Seleziona di nuovo i tempi.";
 "cancelled" = "Autorizzazione annullata. Impostazioni invariate.";
 "failed" = "Impossibile applicare le impostazioni. Verifica l’autorizzazione dell’amministratore.";

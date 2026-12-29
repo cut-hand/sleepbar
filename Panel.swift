@@ -49,14 +49,8 @@ struct Panel: View {
                  .overlay(alignment:.top) { Color(nsColor:.separatorColor).frame(height:0.5).padding(.leading,40) }
             }.buttonStyle(.plain).padding(.top,-9)
              .accessibilityIdentifier("blockers").accessibilityLabel(strings[.blockers])
-            if let message {
-                Text(message)
-                    .font(.system(size:12))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal:false,vertical:true)
-                    .frame(maxWidth:.infinity,alignment:.leading)
-                    .padding(.horizontal,3)
-            }
+            holdControls
+            messageArea
             HStack(spacing:10) {
                 Button {
                     model.sleepNow()
@@ -83,12 +77,49 @@ struct Panel: View {
         .disabled(model.busy)
     }
 
+    private var holdControls: some View {
+        let active = model.isHolding
+        return HStack(spacing:7) {
+            Image(systemName:active ? "sun.max.fill" : "sun.max")
+                .font(.system(size:14,weight:.medium))
+                .foregroundStyle(active ? Color.orange : Color.primary)
+                .frame(width:29,height:29).background(.quaternary,in:Circle())
+            Text(strings[.holdDisplay]).font(.system(size:13,weight:.medium))
+                .lineLimit(2).minimumScaleFactor(0.9)
+                .frame(maxWidth:.infinity,alignment:.leading)
+            Toggle(strings[.holdDisplay],isOn:Binding(get:{ model.isHolding },set:model.setHolding))
+                .labelsHidden().toggleStyle(.switch).controlSize(.small)
+                .accessibilityIdentifier("holdDisplay")
+        }
+        .padding(.horizontal,2).frame(height:44)
+        .overlay(alignment:.top) { Color(nsColor:.separatorColor).frame(height:0.5).padding(.leading,40) }
+        .padding(.top,-9)
+    }
+
+    // Keep the buttons and window anchored when validation or authorization changes.
+    private var messageArea: some View {
+        let text = message
+        let lines = strings.language == .simplified || strings.language == .traditional ? 1 : 2
+        return Text(text ?? " ")
+            .font(.system(size:12))
+            .foregroundStyle(.secondary)
+            .lineLimit(lines, reservesSpace:true)
+            .minimumScaleFactor(0.9)
+            .multilineTextAlignment(.center)
+            .frame(maxWidth:.infinity)
+            .padding(.horizontal,3)
+            .padding(.top,-6)
+            .padding(.bottom,-3)
+            .accessibilityHidden(text == nil)
+    }
+
     private var message: String? {
-        if let notice = model.notice { return strings[notice] }
+        if let notice = model.notice, notice != .displayLimit { return strings[notice] }
         if model.busy { return strings[.waiting] }
         if model.current == nil { return strings[.readFailed] }
-        guard let value = model.desired else { return strings[.invalid] }
-        return value.sleepsFirst ? strings[.sleepsFirst] : nil
+        guard let value = model.entered else { return strings[.invalid] }
+        guard value.sleepsFirst || model.notice == .displayLimit else { return nil }
+        return strings.format(.displayLimit, strings.time(value.mac))
     }
 
     private var header: some View {
@@ -130,7 +161,8 @@ struct Panel: View {
     }
 
     private func row(_ key: Setting) -> some View {
-        HStack(spacing:7) {
+        let time = strings.time((model.desired ?? model.draft)[key])
+        return HStack(spacing:7) {
             Image(systemName:key.symbol)
                 .font(.system(size:14,weight:.medium))
                 .foregroundStyle(.primary)
@@ -160,14 +192,14 @@ struct Panel: View {
                         model.choose(key,nil)
                         DispatchQueue.main.async { focus = key }
                     } label: {
-                        Text(strings.time(model.draft[key]))
+                        Text(time)
                             .monospacedDigit()
                             .frame(minWidth:58, minHeight:28, alignment:.trailing)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
                     .help(strings[.customHelp])
-                    .accessibilityLabel("\(strings[key.label]) · \(strings.time(model.draft[key]))")
+                    .accessibilityLabel("\(strings[key.label]) · \(time)")
                     .accessibilityHint(strings[.customHint])
                     .accessibilityIdentifier(key.rawValue + ".edit")
                 }
@@ -194,10 +226,10 @@ struct Panel: View {
             if focus == key { focus = nil }
             model.choose(key,n)
         } label: {
-            if model.minutes(key) == n {
+            if (model.desired?[key] ?? model.minutes(key)) == n {
                 Label(strings.time(n),systemImage:"checkmark")
             } else { Text(strings.time(n)) }
-        }
+        }.disabled(!model.canChoose(key,n))
     }
 }
 
